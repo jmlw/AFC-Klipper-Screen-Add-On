@@ -236,6 +236,7 @@ class Panel(ScreenPanel):
         self.afc_system = None
         self.current_load = None
         self.spoolman = None
+        self._spoolman_panel_installed_cache = None  # cached by _spoolman_panel_installed
         self.labels = {}
         self.buttons = {}
         self.action_buttons = {}
@@ -1231,7 +1232,13 @@ class Panel(ScreenPanel):
     def _spoolman_panel_installed(self):
         """
         True only if both Spoolman panels are installed and the stock one is recent enough.
+        The result cannot change while KlipperScreen is running, so it is cached.
         """
+        if self._spoolman_panel_installed_cache is None:
+            self._spoolman_panel_installed_cache = self._check_spoolman_panel()
+        return self._spoolman_panel_installed_cache
+
+    def _check_spoolman_panel(self):
         try:
             import ks_includes.screen_panel as sp_module
             ks_root = os.path.dirname(os.path.dirname(os.path.abspath(sp_module.__file__)))
